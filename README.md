@@ -1,5 +1,7 @@
 # Ledgerly — Invoice Intelligence
 
+Supplier invoice PDFs need to be read, checked and approved before the totals and line items are trusted for export.
+
 A Laravel application that turns supplier invoice PDFs into reviewed, validated, export-ready data.
 Upload a PDF, get supplier / dates / totals / line items extracted, let the app check the arithmetic and
 flag duplicates, then have a person approve each record before it reaches CSV or JSON.
@@ -7,6 +9,35 @@ flag duplicates, then have a person approve each record before it reaches CSV or
 > Built by CoreHives as a portfolio project. All bundled documents are **synthetic sample data**.
 
 ![Review screen](docs/screenshots/05-review-totals-mismatch.png)
+
+## Run it locally (Laragon / Windows)
+
+Requirements: PHP 8.3+, Composer, Node 20+, MySQL 8 (all included in Laragon).
+
+From the repo root:
+
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+mysql -uroot -e "CREATE DATABASE corehives_doc_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+php artisan migrate --seed
+npm install
+npm run build
+php artisan serve
+```
+
+Open <http://127.0.0.1:8000> and sign in with one of the seeded **local-only** accounts (password `password`):
+
+| Role | Email |
+|---|---|
+| Admin | `admin@ledgerly.test` |
+| Reviewer | `reviewer@ledgerly.test` |
+| Viewer | `viewer@ledgerly.test` |
+
+The seeder creates 14 documents by running the real pipeline on generated sample PDFs, including deliberately
+flawed ones (`FLAWED-…`), a duplicate, and an image-only scan that fails. Generate the sample files again with
+`php artisan docai:make-samples` (they are also downloadable from the Upload page).
 
 ## What it does
 
@@ -33,34 +64,6 @@ clean, text-based invoices and is intentionally simple. Records it produces are 
 **Demo parser** label in the UI, and exported as `demo_parser`. Its confidence values are rule-match heuristics, not
 model scores. Live mode sends the PDF text to the provider you configure, with a prompt that treats the document as
 untrusted data, and asks for JSON only.
-
-## Run it locally (Laragon / Windows)
-
-Requirements: PHP 8.3+, Composer, Node 20+, MySQL 8 (all included in Laragon).
-
-```bash
-cd C:\laragon\www\corehives-doc-ai
-composer install
-copy .env.example .env
-php artisan key:generate
-mysql -uroot -e "CREATE DATABASE corehives_doc_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-php artisan migrate --seed
-npm install
-npm run build
-php artisan serve
-```
-
-Open <http://127.0.0.1:8000> and sign in with one of the seeded **local-only** accounts (password `password`):
-
-| Role | Email |
-|---|---|
-| Admin | `admin@ledgerly.test` |
-| Reviewer | `reviewer@ledgerly.test` |
-| Viewer | `viewer@ledgerly.test` |
-
-The seeder creates 14 documents by running the real pipeline on generated sample PDFs, including deliberately
-flawed ones (`FLAWED-…`), a duplicate, and an image-only scan that fails. Generate the sample files again with
-`php artisan docai:make-samples` (they are also downloadable from the Upload page).
 
 ## Configuration (`.env`)
 
